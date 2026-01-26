@@ -1,0 +1,164 @@
+'use client';
+
+import { Player } from '@remotion/player';
+import { useState } from 'react';
+import * as Remotion from 'remotion';
+import React from 'react';
+import { generateCompositionCode } from '../actions';
+
+export function DynamicCompositionPlayer() {
+    const [composition, setComposition] = useState<React.ComponentType | null>(null);
+    const [prompt, setPrompt] = useState('A rotating red square');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [generatedCode, setGeneratedCode] = useState<string>('');
+
+    const generateComposition = async () => {
+        setLoading(true);
+        setError(null);
+        setComposition(null);
+
+        try {
+            console.log("Generating composition for prompt:", prompt);
+            const code = await generateCompositionCode(prompt);
+            console.log("Generated code:", code);
+            setGeneratedCode(code);
+
+            // Dynamically evaluate the code
+            const ComponentModule = evaluateComponent(code);
+            setComposition(() => ComponentModule);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to generate composition');
+            console.error('Generation error:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="space-y-6 w-full max-w-4xl mx-auto">
+            <div className="bg-white dark:bg-zinc-800 p-6 rounded-lg shadow-lg border border-zinc-200 dark:border-zinc-700">
+                <label className="block text-sm font-medium mb-2 text-zinc-700 dark:text-zinc-300">
+                    Animation Prompt
+                </label>
+                <div className="flex gap-4">
+                    <input
+                        type="text"
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                        placeholder="Describe your animation..."
+                        className="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none transition"
+                        onKeyDown={(e) => e.key === 'Enter' && generateComposition()}
+                    />
+                    <button
+                        onClick={generateComposition}
+                        disabled={loading || !prompt.trim()}
+                        className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap"
+                    >
+                        {loading ? 'Generating...' : 'Generate'}
+                    </button>
+                </div>
+            </div>
+
+            {error && (
+                <div className="p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg">
+                    {error}
+                </div>
+            )}
+
+            {composition ? (
+                <div className="space-y-4 animate-in fade-in duration-500">
+                    <div className="aspect-video rounded-lg overflow-hidden shadow-xl border border-zinc-200 dark:border-zinc-800 bg-black">
+                        <Player
+                            component={composition}
+                            durationInFrames={150}
+                            compositionWidth={1920}
+                            compositionHeight={1080}
+                            fps={30}
+                            controls
+                            loop
+                            style={{ width: '100%', height: '100%' }}
+                        />
+                    </div>
+                </div>
+            ) : (
+                !loading && !error && (
+                    <div className="text-center py-12 text-zinc-500 dark:text-zinc-400 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg">
+                        Enter a prompt to generate an animation
+                    </div>
+                )
+            )}
+
+            {generatedCode && (
+                <details className="mt-4 group">
+                    <summary className="cursor-pointer text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center gap-2">
+                        <svg className="w-4 h-4 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                        View Generated Code
+                    </summary>
+                    <pre className="mt-2 p-4 bg-zinc-100 dark:bg-zinc-900 rounded-lg overflow-x-auto text-xs font-mono text-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
+                        <code>{generatedCode}</code>
+                    </pre>
+                </details>
+            )}
+        </div>
+    );
+}
+
+function evaluateComponent(code: string): React.ComponentType {
+    try {
+        // We construct a function that takes React and Remotion as arguments
+        // and evaluates the code. The code is expected to have `expect default function...`
+        // We need to handle the export.
+
+        // A trick is to replace 'export default' with 'return' or assign it to a variable.
+        // But since the code might have multiple exports or variable declarations, 
+        // replacing `export default function` with `const Comp = function` and returning `Comp` is safer.
+        // Or simpler: Wrap it in an IIFE or ensures it returns the component.
+
+        // Let's use a regex to transform the default export
+        let modifiedCode = code;
+
+        // Remove import statements (they are invalid in new Function)
+        modifiedCode = modifiedCode.replace(/import\s+.*?from\s+['"].*?['"];?/g, '');
+
+        // Replace "export default function Name" with "const Comp = function Name"
+        if (modifiedCode.includes('export default function')) {
+            modifiedCode = modifiedCode.replace('export default function', 'const Comp = function');
+            modifiedCode += '\nreturn Comp;';
+        } else if (modifiedCode.includes('export default')) {
+            // Handle "export default Name;" or arrow functions
+            // This is trickier.
+            // Let's try to interpret the code as is, but we need to capture the export.
+
+            // Alternative: Use CommonJS style `module.exports = ...` mock?
+            // No, `new Function` doesn't provide module.
+
+            // Let's stick to the prompt engineering enforcing "export default function...".
+            // But to be safe, if we see "export default", we try to rewrite it.
+            modifiedCode = modifiedCode.replace('export default', 'return');
+        }
+
+        const func = new Function('React', 'Remotion', `
+      const { 
+        useCurrentFrame, 
+        useVideoConfig, 
+        interpolate, 
+        spring, 
+        Sequence, 
+        AbsoluteFill,
+        Easing,
+        random
+      } = Remotion;
+      
+      ${modifiedCode}
+    `);
+
+        const Component = func(React, Remotion);
+
+        return Component;
+    } catch (err) {
+        throw new Error(`Failed to evaluate component: ${err}`);
+    }
+}
