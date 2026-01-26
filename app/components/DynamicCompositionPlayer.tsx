@@ -4,7 +4,8 @@ import { Player } from '@remotion/player';
 import { useState } from 'react';
 import * as Remotion from 'remotion';
 import React from 'react';
-import { generateCompositionCode } from '../actions';
+import { generateCompositionCode, createCharacterComponent } from '../actions';
+import * as Components from '../animations';
 
 export function DynamicCompositionPlayer() {
     const [composition, setComposition] = useState<React.ComponentType | null>(null);
@@ -12,6 +13,9 @@ export function DynamicCompositionPlayer() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [generatedCode, setGeneratedCode] = useState<string>('');
+    const [mode, setMode] = useState<'scene' | 'character'>('scene');
+    const [componentName, setComponentName] = useState('');
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
     const generateComposition = async () => {
         setLoading(true);
@@ -25,7 +29,7 @@ export function DynamicCompositionPlayer() {
             setGeneratedCode(code);
 
             // Dynamically evaluate the code
-            const ComponentModule = evaluateComponent(code);
+            const ComponentModule = evaluateComponent(code, Components);
             setComposition(() => ComponentModule);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to generate composition');
@@ -35,27 +39,89 @@ export function DynamicCompositionPlayer() {
         }
     };
 
+    const createCharacter = async () => {
+        setLoading(true);
+        setError(null);
+        setSuccessMessage(null);
+
+        try {
+            const result = await createCharacterComponent(prompt, componentName);
+
+            if (result.success) {
+                setSuccessMessage(`Character "${result.componentName}" created successfully! Refresh the page to use it in scenes.`);
+                setPrompt('');
+                setComponentName('');
+            } else {
+                setError(result.error || 'Failed to create character');
+            }
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to create character');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="space-y-6 w-full max-w-4xl mx-auto">
             <div className="bg-white dark:bg-zinc-800 p-6 rounded-lg shadow-lg border border-zinc-200 dark:border-zinc-700">
+                <div className="flex gap-2 mb-4">
+                    <button
+                        onClick={() => { setMode('scene'); setSuccessMessage(null); }}
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition ${
+                            mode === 'scene'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
+                        }`}
+                    >
+                        Generate Scene
+                    </button>
+                    <button
+                        onClick={() => { setMode('character'); setSuccessMessage(null); }}
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition ${
+                            mode === 'character'
+                                ? 'bg-green-600 text-white'
+                                : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
+                        }`}
+                    >
+                        Create Character
+                    </button>
+                </div>
+
                 <label className="block text-sm font-medium mb-2 text-zinc-700 dark:text-zinc-300">
-                    Animation Prompt
+                    {mode === 'scene' ? 'Animation Prompt' : 'Character Description'}
                 </label>
-                <div className="flex gap-4">
+                <div className="flex flex-col gap-3">
                     <input
                         type="text"
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
-                        placeholder="Describe your animation..."
+                        placeholder={mode === 'scene' ? 'Describe your animation...' : 'Describe your character (e.g., a red dragon with flames)...'}
                         className="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none transition"
-                        onKeyDown={(e) => e.key === 'Enter' && generateComposition()}
+                        onKeyDown={(e) => e.key === 'Enter' && (mode === 'scene' ? generateComposition() : createCharacter())}
                     />
+                    {mode === 'character' && (
+                        <input
+                            type="text"
+                            value={componentName}
+                            onChange={(e) => setComponentName(e.target.value)}
+                            placeholder="Component name (PascalCase, e.g., FireDragon)"
+                            className="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md focus:ring-2 focus:ring-green-500 focus:outline-none transition"
+                            onKeyDown={(e) => e.key === 'Enter' && createCharacter()}
+                        />
+                    )}
                     <button
-                        onClick={generateComposition}
-                        disabled={loading || !prompt.trim()}
-                        className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap"
+                        onClick={mode === 'scene' ? generateComposition : createCharacter}
+                        disabled={loading || !prompt.trim() || (mode === 'character' && !componentName.trim())}
+                        className={`px-6 py-2 font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap text-white ${
+                            mode === 'scene'
+                                ? 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400'
+                                : 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
+                        }`}
                     >
-                        {loading ? 'Generating...' : 'Generate'}
+                        {loading
+                            ? (mode === 'scene' ? 'Generating...' : 'Creating...')
+                            : (mode === 'scene' ? 'Generate Scene' : 'Create Character')
+                        }
                     </button>
                 </div>
             </div>
@@ -63,6 +129,12 @@ export function DynamicCompositionPlayer() {
             {error && (
                 <div className="p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg">
                     {error}
+                </div>
+            )}
+
+            {successMessage && (
+                <div className="p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 rounded-lg">
+                    {successMessage}
                 </div>
             )}
 
@@ -106,7 +178,7 @@ export function DynamicCompositionPlayer() {
     );
 }
 
-function evaluateComponent(code: string): React.ComponentType {
+function evaluateComponent(code: string, components: Record<string, any> = {}): React.ComponentType {
     try {
         // We construct a function that takes React and Remotion as arguments
         // and evaluates the code. The code is expected to have `expect default function...`
@@ -129,18 +201,10 @@ function evaluateComponent(code: string): React.ComponentType {
             modifiedCode += '\nreturn Comp;';
         } else if (modifiedCode.includes('export default')) {
             // Handle "export default Name;" or arrow functions
-            // This is trickier.
-            // Let's try to interpret the code as is, but we need to capture the export.
-
-            // Alternative: Use CommonJS style `module.exports = ...` mock?
-            // No, `new Function` doesn't provide module.
-
-            // Let's stick to the prompt engineering enforcing "export default function...".
-            // But to be safe, if we see "export default", we try to rewrite it.
             modifiedCode = modifiedCode.replace('export default', 'return');
         }
 
-        const func = new Function('React', 'Remotion', `
+        const func = new Function('React', 'Remotion', 'Components', `
       const { 
         useCurrentFrame, 
         useVideoConfig, 
@@ -155,7 +219,7 @@ function evaluateComponent(code: string): React.ComponentType {
       ${modifiedCode}
     `);
 
-        const Component = func(React, Remotion);
+        const Component = func(React, Remotion, components);
 
         return Component;
     } catch (err) {
