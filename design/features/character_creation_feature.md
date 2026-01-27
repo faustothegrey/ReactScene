@@ -12,7 +12,8 @@ Add a "Create Character" feature that allows users to generate reusable, positio
 3. System generates the component code via Claude CLI
 4. Component is saved to `app/animations/{ComponentName}.tsx`
 5. `app/animations/index.ts` is updated to export the new component
-6. User receives confirmation; component is now available for scene prompts
+6. User receives confirmation and the new character is immediately previewed in the player
+7. Component is now available for scene prompts
 
 ## Design Decisions
 
@@ -42,7 +43,7 @@ Create `createCharacterComponent` in `app/actions.ts`:
 - Transpile/validate the generated TypeScript
 - Write to `app/animations/{componentName}.tsx`
 - Update `app/animations/index.ts` with new export
-- Return success/error status
+- Return success/error status and the generated component code
 
 ### Task 2: Update UI
 Modify `DynamicCompositionPlayer.tsx`:
@@ -51,6 +52,7 @@ Modify `DynamicCompositionPlayer.tsx`:
 - Add state to toggle between "scene" and "character" creation modes
 - Call appropriate server action based on mode
 - Display success/error feedback
+- If successful, evaluate and render the returned character code in the Player
 
 ### Task 3: Validation & Error Handling
 - Validate component name format (must be valid PascalCase identifier)
@@ -69,7 +71,7 @@ Modify `DynamicCompositionPlayer.tsx`:
 
 ## Out of Scope (Future Enhancements)
 
-- Preview character before saving
+- Edit/delete existing characters
 - Edit/delete existing characters
 - Character gallery/browser
 - Component props support

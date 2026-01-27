@@ -48,9 +48,15 @@ export function DynamicCompositionPlayer() {
             const result = await createCharacterComponent(prompt, componentName);
 
             if (result.success) {
-                setSuccessMessage(`Character "${result.componentName}" created successfully! Refresh the page to use it in scenes.`);
+                setSuccessMessage(`Character "${result.componentName}" created successfully! It is now shown in the preview.`);
                 setPrompt('');
                 setComponentName('');
+
+                if (result.code) {
+                    setGeneratedCode(result.code);
+                    const ComponentModule = evaluateComponent(result.code, Components, result.componentName);
+                    setComposition(() => ComponentModule);
+                }
             } else {
                 setError(result.error || 'Failed to create character');
             }
@@ -68,8 +74,8 @@ export function DynamicCompositionPlayer() {
                     <button
                         onClick={() => { setMode('scene'); setSuccessMessage(null); }}
                         className={`px-4 py-2 text-sm font-medium rounded-md transition ${mode === 'scene'
-                                ? 'bg-blue-600 text-white'
-                                : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
                             }`}
                     >
                         Generate Scene
@@ -77,8 +83,8 @@ export function DynamicCompositionPlayer() {
                     <button
                         onClick={() => { setMode('character'); setSuccessMessage(null); }}
                         className={`px-4 py-2 text-sm font-medium rounded-md transition ${mode === 'character'
-                                ? 'bg-green-600 text-white'
-                                : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
+                            ? 'bg-green-600 text-white'
+                            : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
                             }`}
                     >
                         Create Character
@@ -111,8 +117,8 @@ export function DynamicCompositionPlayer() {
                         onClick={mode === 'scene' ? generateComposition : createCharacter}
                         disabled={loading || !prompt.trim() || (mode === 'character' && !componentName.trim())}
                         className={`px-6 py-2 font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap text-white ${mode === 'scene'
-                                ? 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400'
-                                : 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
+                            ? 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400'
+                            : 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
                             }`}
                     >
                         {loading
@@ -175,30 +181,25 @@ export function DynamicCompositionPlayer() {
     );
 }
 
-function evaluateComponent(code: string, components: Record<string, any> = {}): React.ComponentType {
+function evaluateComponent(code: string, components: Record<string, any> = {}, componentName?: string): React.ComponentType {
     try {
-        // We construct a function that takes React and Remotion as arguments
-        // and evaluates the code. The code is expected to have `expect default function...`
-        // We need to handle the export.
-
-        // A trick is to replace 'export default' with 'return' or assign it to a variable.
-        // But since the code might have multiple exports or variable declarations, 
-        // replacing `export default function` with `const Comp = function` and returning `Comp` is safer.
-        // Or simpler: Wrap it in an IIFE or ensures it returns the component.
-
-        // Let's use a regex to transform the default export
         let modifiedCode = code;
 
         // Remove import statements (they are invalid in new Function)
         modifiedCode = modifiedCode.replace(/import\s+.*?from\s+['"].*?['"];?/g, '');
 
-        // Replace "export default function Name" with "const Comp = function Name"
+        // Handle export default
         if (modifiedCode.includes('export default function')) {
             modifiedCode = modifiedCode.replace('export default function', 'const Comp = function');
             modifiedCode += '\nreturn Comp;';
         } else if (modifiedCode.includes('export default')) {
             // Handle "export default Name;" or arrow functions
             modifiedCode = modifiedCode.replace('export default', 'return');
+        }
+        // Handle named export if componentName is provided
+        else if (componentName && modifiedCode.includes(`export const ${componentName}`)) {
+            modifiedCode = modifiedCode.replace(`export const ${componentName}`, `const ${componentName}`);
+            modifiedCode += `\nreturn ${componentName};`;
         }
 
         const func = new Function('React', 'Remotion', 'Components', `

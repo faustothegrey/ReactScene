@@ -18,7 +18,19 @@
 3.  Input name: "BlueCircle".
 4.  Click "Create Character".
 5.  System generates `app/animations/BlueCircle.tsx` and exports it in `index.ts`.
-6.  User switches back to "Generate Scene".
-7.  Prompt: "A scene using BlueCircle bouncing around".
-8.  Claude generates composition importing `BlueCircle` from `Components`.
-9.  Scene renders correctly.
+6.  **Character is immediately previewed in the Player.**
+7.  User switches back to "Generate Scene".
+8.  Prompt: "A scene using BlueCircle bouncing around".
+9.  Claude generates composition importing `BlueCircle` from `Components`.
+10. Scene renders correctly.
+
+## Character Preview Subfeature (2026-01-27)
+
+### Changes Implemented
+- **Server Action**: `createCharacterComponent` now returns transpiled JavaScript code for client-side evaluation.
+- **Client**: After successful creation, the component is evaluated and rendered in the Player immediately.
+- **evaluateComponent**: Extended to handle named exports (`export const ComponentName`) via optional `componentName` parameter.
+
+### Fix Applied
+- Initial implementation returned raw TypeScript which failed in `new Function()`.
+- Added transpilation step before returning code to client (file still saved as TypeScript).

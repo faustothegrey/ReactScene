@@ -9,6 +9,7 @@ export type CharacterResult = {
   success: boolean;
   componentName?: string;
   error?: string;
+  code?: string;
 };
 
 function isValidPascalCase(name: string): boolean {
@@ -137,7 +138,7 @@ Generate the component code now:`;
       };
     }
 
-    // Write the component file
+    // Write the component file (raw TypeScript)
     await fs.writeFile(componentPath, generatedCode, 'utf-8');
 
     // Update index.ts to export the new component
@@ -149,9 +150,19 @@ Generate the component code now:`;
       await fs.writeFile(indexPath, updatedIndex, 'utf-8');
     }
 
+    // Transpile for client-side evaluation (removes types, converts JSX)
+    const transpiled = ts.transpileModule(generatedCode, {
+      compilerOptions: {
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ESNext,
+        jsx: ts.JsxEmit.React,
+      },
+    });
+
     return {
       success: true,
       componentName,
+      code: transpiled.outputText,
     };
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);

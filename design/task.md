@@ -18,3 +18,4 @@
         - [x] Verify creation UI works <!-- id: 17 -->
         - [x] Verify component file creation <!-- id: 18 -->
         - [x] Verify usage in scene <!-- id: 19 -->
+    - [x] Preview character after creation <!-- id: 20 -->

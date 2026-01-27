@@ -1,5 +1,14 @@
-I'd like to use remotion to create some dynamic scenes in react, but I don't need to render to a video. Actually it would be better to have a scene using primitives within the dom of the browser. Is this feasible ?11:09Yes, this is absolutely feasible! Remotion is built on React, and while it's designed for video rendering, you can use its animation primitives and composition features directly in the browser DOM without ever rendering to video.
-Here are a few approaches:
+
+# Main Project Idea and Architecture
+
+## Main Idea
+
+ReactScene is a text-to-video generation system that combines Remotion with Claude CLI. Users enter text prompts in a web interface, Claude interprets the prompt and generates Remotion code, which is then rendered into the browser dom (no need to convert it to a video).
+
+For example, a user would enter a prompt like "A red ball bouncing on a blue table" and Claude would generate Remotion code that renders a red ball bouncing on a blue table in the browser.
+
+## Architecture
+
 1. Use Remotion's Player component
 This is the most straightforward approach. The @remotion/player package lets you embed Remotion compositions directly in your web app as interactive, controllable animations:
 jsximport { Player } from '@remotion/player';
