@@ -1,4 +1,5 @@
 # Character Creation Feature - Implementation Plan
+> **Status**: Implemented (2026-01-26)
 
 ## Overview
 

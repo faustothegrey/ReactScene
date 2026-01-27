@@ -16,12 +16,12 @@
 - **Interactive Player**: Uses `@remotion/player` to provide timeline controls (play, pause, scrub) without generating heavy video files.
 - **Instant Preview**: Immediate feedback loop compared to traditional rendering pipelines.
 
-### 4. Dynamic Component Library
-- **Reusable Building Blocks**: Supports a library of pre-built React components (`app/animations`) that Claude can utilize.
+### 4. Dynamic Component Library (Character Creation)
+- **Character Creation Workflow**: Dedicated UI for creating reusable visual components ("Characters") via text prompts.
 - **Context-Aware Generation**: The system automatically informs Claude about available components, allowing it to compose complex scenes from existing primitives.
 - **Runtime Injection**: Components are securely injected into the evaluation scope, enabling seamless integration of handwritten code with AI-generated compositions.
 
-### 4. Technical Implementation
+### 5. Technical Implementation
 - **Dynamic Code Evaluation**: securely compiles and executes generated React components on the client side using a scoped execution environment.
 - **Server Actions**: Uses Next.js Server Actions to bridge the client UI with the system-level Claude CLI process.
 - **Modern Stack**: Built with Next.js 14 (App Router), TypeScript, and Tailwind CSS for a responsive and type-safe experience.

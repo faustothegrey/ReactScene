@@ -67,21 +67,19 @@ export function DynamicCompositionPlayer() {
                 <div className="flex gap-2 mb-4">
                     <button
                         onClick={() => { setMode('scene'); setSuccessMessage(null); }}
-                        className={`px-4 py-2 text-sm font-medium rounded-md transition ${
-                            mode === 'scene'
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition ${mode === 'scene'
                                 ? 'bg-blue-600 text-white'
                                 : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
-                        }`}
+                            }`}
                     >
                         Generate Scene
                     </button>
                     <button
                         onClick={() => { setMode('character'); setSuccessMessage(null); }}
-                        className={`px-4 py-2 text-sm font-medium rounded-md transition ${
-                            mode === 'character'
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition ${mode === 'character'
                                 ? 'bg-green-600 text-white'
                                 : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
-                        }`}
+                            }`}
                     >
                         Create Character
                     </button>
@@ -112,11 +110,10 @@ export function DynamicCompositionPlayer() {
                     <button
                         onClick={mode === 'scene' ? generateComposition : createCharacter}
                         disabled={loading || !prompt.trim() || (mode === 'character' && !componentName.trim())}
-                        className={`px-6 py-2 font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap text-white ${
-                            mode === 'scene'
+                        className={`px-6 py-2 font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap text-white ${mode === 'scene'
                                 ? 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400'
                                 : 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
-                        }`}
+                            }`}
                     >
                         {loading
                             ? (mode === 'scene' ? 'Generating...' : 'Creating...')

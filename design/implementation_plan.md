@@ -30,6 +30,11 @@ Create a Next.js application that leverages Remotion to render dynamic animation
 #### [MODIFY] [page.tsx](file:///Users/fausto/Software/ReactScene/app/page.tsx)
 - Render the `DynamicCompositionPlayer`.
 
+### Character Creation Feature (Completed 2026-01-26)
+- Implemented `createCharacterComponent` in `app/actions.ts`.
+- Added Creation Mode UI in `DynamicCompositionPlayer.tsx`.
+- Verified end-to-end.
+
 ## Verification Plan
 
 ### Automated Tests

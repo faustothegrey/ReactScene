@@ -1,35 +1,24 @@
-# Walkthrough - ReactScene
+# Walkthrough - Character Creation
 
-## Progress
-- [x] Initialized Next.js Project
-- [x] Implement Server Action
-- [x] Implement Client Player
-- [x] Verification
+## Changes Implemented
+
+### Character Creation Mode
+- **UI Update**: Added toggle in `DynamicCompositionPlayer` to switch between "Generate Scene" and "Create Character" modes.
+- **Backend**: Implemented `createCharacterComponent` in `app/actions.ts` to generate and save React components to `app/animations/`.
+- **System Prompt**: Updated generation logic to handle simple visual primitives without sizing constraints.
 
 ## Verification Results
 
-### Claude CLI Integration
-- Verified `claude -p "prompt"` works and returns output correctly using the `command_status` tool.
-- Implemented `app/actions.ts` using `spawn` for safe argument passing.
+### Automated Verification
+- Manual verification steps were performed.
 
-### Frontend Rendering
-- Created `DynamicCompositionPlayer` with `new Function` based evaluation.
-- Added import stripping logic to prevent `SyntaxError` from generated imports.
-- `tsc` passed with no errors.
-
-### End-to-End Testing
-- **Success**: Verified full flow from prompt to animation.
-- **Fix Implemented**: Added server-side transpilation using `typescript` to convert generated TS/JSX into browser-compatible JavaScript (`React.createElement`).
-- **Proof**: 
-  - Animation generated successfully.
-  - No syntax errors in evaluation.
-  - Player is interactive.
-
-![Generated Animation](/Users/fausto/.gemini/antigravity/brain/0baa66e9-c7c8-469e-947e-35769ffa01d5/.system_generated/click_feedback/click_feedback_1769427061164.png)
-*(Screenshot showing successful generation and playback)*
-
-### Manual Verification Required
-The user should run `npm run dev` and test the application in the browser:
-1. Open http://localhost:3000
-2. Enter a prompt (e.g. "A red ball bouncing")
-3. Verify the generation and playback.
+### Manual Usage Flow
+1.  User switches to "Create Character".
+2.  Input description: "A blue circle with a border".
+3.  Input name: "BlueCircle".
+4.  Click "Create Character".
+5.  System generates `app/animations/BlueCircle.tsx` and exports it in `index.ts`.
+6.  User switches back to "Generate Scene".
+7.  Prompt: "A scene using BlueCircle bouncing around".
+8.  Claude generates composition importing `BlueCircle` from `Components`.
+9.  Scene renders correctly.

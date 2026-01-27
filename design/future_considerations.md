@@ -15,6 +15,8 @@
 - Add a build-time check that validates sync between files and exports
 - Use a single source of truth (e.g., auto-generate `index.ts` from directory contents)
 
+*Note: The "Character Creation" feature (implemented Jan 2026) automatically updates `index.ts` when creating components, which reduces the risk of drift for generated components.*
+
 ---
 
 ## 2. Component Metadata for Claude
