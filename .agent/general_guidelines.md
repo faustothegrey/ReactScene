@@ -1,5 +1,0 @@
-- Please read the design documents in the `design/` directory before implementing any modifications to this project.
-- Prefer simple and clear solutions. We'll deal with optimization later.
-- Detail each task implementation in the `task.md` file.
-- Don't implement any changes without updating the design documents first.
-- Don't write any code without explicit user approval. Always ask for approval before implementing any code changes.
