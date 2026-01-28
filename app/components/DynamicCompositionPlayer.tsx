@@ -6,6 +6,7 @@ import * as Remotion from 'remotion';
 import React from 'react';
 import { generateCompositionCode, createCharacterComponent } from '../actions';
 import * as Components from '../animations';
+import { CharacterGallery } from './CharacterGallery';
 
 export function DynamicCompositionPlayer() {
     const [composition, setComposition] = useState<React.ComponentType | null>(null);
@@ -13,7 +14,7 @@ export function DynamicCompositionPlayer() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [generatedCode, setGeneratedCode] = useState<string>('');
-    const [mode, setMode] = useState<'scene' | 'character'>('scene');
+    const [mode, setMode] = useState<'scene' | 'character' | 'gallery'>('scene');
     const [componentName, setComponentName] = useState('');
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -89,44 +90,57 @@ export function DynamicCompositionPlayer() {
                     >
                         Create Character
                     </button>
-                </div>
-
-                <label className="block text-sm font-medium mb-2 text-zinc-700 dark:text-zinc-300">
-                    {mode === 'scene' ? 'Animation Prompt' : 'Character Description'}
-                </label>
-                <div className="flex flex-col gap-3">
-                    <input
-                        type="text"
-                        value={prompt}
-                        onChange={(e) => setPrompt(e.target.value)}
-                        placeholder={mode === 'scene' ? 'Describe your animation...' : 'Describe your character (e.g., a red dragon with flames)...'}
-                        className="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none transition"
-                        onKeyDown={(e) => e.key === 'Enter' && (mode === 'scene' ? generateComposition() : createCharacter())}
-                    />
-                    {mode === 'character' && (
-                        <input
-                            type="text"
-                            value={componentName}
-                            onChange={(e) => setComponentName(e.target.value)}
-                            placeholder="Component name (PascalCase, e.g., FireDragon)"
-                            className="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md focus:ring-2 focus:ring-green-500 focus:outline-none transition"
-                            onKeyDown={(e) => e.key === 'Enter' && createCharacter()}
-                        />
-                    )}
                     <button
-                        onClick={mode === 'scene' ? generateComposition : createCharacter}
-                        disabled={loading || !prompt.trim() || (mode === 'character' && !componentName.trim())}
-                        className={`px-6 py-2 font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap text-white ${mode === 'scene'
-                            ? 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400'
-                            : 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
+                        onClick={() => { setMode('gallery'); setSuccessMessage(null); }}
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition ${mode === 'gallery'
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600'
                             }`}
                     >
-                        {loading
-                            ? (mode === 'scene' ? 'Generating...' : 'Creating...')
-                            : (mode === 'scene' ? 'Generate Scene' : 'Create Character')
-                        }
+                        Gallery
                     </button>
                 </div>
+
+                {mode !== 'gallery' && (
+                    <>
+                        <label className="block text-sm font-medium mb-2 text-zinc-700 dark:text-zinc-300">
+                            {mode === 'scene' ? 'Animation Prompt' : 'Character Description'}
+                        </label>
+                        <div className="flex flex-col gap-3">
+                            <input
+                                type="text"
+                                value={prompt}
+                                onChange={(e) => setPrompt(e.target.value)}
+                                placeholder={mode === 'scene' ? 'Describe your animation...' : 'Describe your character (e.g., a red dragon with flames)...'}
+                                className="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none transition"
+                                onKeyDown={(e) => e.key === 'Enter' && (mode === 'scene' ? generateComposition() : createCharacter())}
+                            />
+                            {mode === 'character' && (
+                                <input
+                                    type="text"
+                                    value={componentName}
+                                    onChange={(e) => setComponentName(e.target.value)}
+                                    placeholder="Component name (PascalCase, e.g., FireDragon)"
+                                    className="flex-1 px-4 py-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md focus:ring-2 focus:ring-green-500 focus:outline-none transition"
+                                    onKeyDown={(e) => e.key === 'Enter' && createCharacter()}
+                                />
+                            )}
+                            <button
+                                onClick={mode === 'scene' ? generateComposition : createCharacter}
+                                disabled={loading || !prompt.trim() || (mode === 'character' && !componentName.trim())}
+                                className={`px-6 py-2 font-medium rounded-md transition duration-150 ease-in-out whitespace-nowrap text-white ${mode === 'scene'
+                                    ? 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400'
+                                    : 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
+                                    }`}
+                            >
+                                {loading
+                                    ? (mode === 'scene' ? 'Generating...' : 'Creating...')
+                                    : (mode === 'scene' ? 'Generate Scene' : 'Create Character')
+                                }
+                            </button>
+                        </div>
+                    </>
+                )}
             </div>
 
             {error && (
@@ -141,7 +155,9 @@ export function DynamicCompositionPlayer() {
                 </div>
             )}
 
-            {composition ? (
+            {mode === 'gallery' ? (
+                <CharacterGallery onSwitchToCreate={() => setMode('character')} />
+            ) : composition ? (
                 <div className="space-y-4 animate-in fade-in duration-500">
                     <div className="aspect-video rounded-lg overflow-hidden shadow-xl border border-zinc-200 dark:border-zinc-800 bg-black">
                         <Player
@@ -157,14 +173,14 @@ export function DynamicCompositionPlayer() {
                     </div>
                 </div>
             ) : (
-                !loading && !error && (
+                !loading && !error && mode !== 'gallery' && (
                     <div className="text-center py-12 text-zinc-500 dark:text-zinc-400 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg">
                         Enter a prompt to generate an animation
                     </div>
                 )
             )}
 
-            {generatedCode && (
+            {generatedCode && mode !== 'gallery' && (
                 <details className="mt-4 group">
                     <summary className="cursor-pointer text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center gap-2">
                         <svg className="w-4 h-4 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -12,6 +12,11 @@ export type CharacterResult = {
   code?: string;
 };
 
+export type CharacterInfo = {
+  name: string;
+  code: string;
+};
+
 function isValidPascalCase(name: string): boolean {
   return /^[A-Z][a-zA-Z0-9]*$/.test(name);
 }
@@ -33,6 +38,17 @@ function extractCodeBlock(output: string): string {
   }
 
   return cleanedCode.trim();
+}
+
+function transpileCode(code: string): string {
+  const result = ts.transpileModule(code, {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ESNext,
+      jsx: ts.JsxEmit.React,
+    },
+  });
+  return result.outputText;
 }
 
 function runClaudeCLI(prompt: string): Promise<string> {
@@ -65,6 +81,36 @@ function runClaudeCLI(prompt: string): Promise<string> {
       reject(new Error(`Failed to spawn Claude process: ${error.message}`));
     });
   });
+}
+
+export async function getCharacters(): Promise<CharacterInfo[]> {
+  const animationsDir = path.join(process.cwd(), 'app', 'animations');
+  const characters: CharacterInfo[] = [];
+
+  try {
+    const files = await fs.readdir(animationsDir);
+    const componentFiles = files.filter(
+      (f) => f.endsWith('.tsx') && f !== 'index.tsx'
+    );
+
+    for (const file of componentFiles) {
+      const name = file.replace('.tsx', '');
+      const filePath = path.join(animationsDir, file);
+
+      try {
+        const content = await fs.readFile(filePath, 'utf-8');
+        const transpiledCode = transpileCode(content);
+        characters.push({ name, code: transpiledCode });
+      } catch (err) {
+        // Log error but continue with other files
+        console.error(`Failed to process ${file}:`, err);
+      }
+    }
+  } catch (err) {
+    console.error('Failed to read animations directory:', err);
+  }
+
+  return characters;
 }
 
 export async function createCharacterComponent(
@@ -151,18 +197,12 @@ Generate the component code now:`;
     }
 
     // Transpile for client-side evaluation (removes types, converts JSX)
-    const transpiled = ts.transpileModule(generatedCode, {
-      compilerOptions: {
-        module: ts.ModuleKind.ESNext,
-        target: ts.ScriptTarget.ESNext,
-        jsx: ts.JsxEmit.React,
-      },
-    });
+    const transpiledCode = transpileCode(generatedCode);
 
     return {
       success: true,
       componentName,
-      code: transpiled.outputText,
+      code: transpiledCode,
     };
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
@@ -260,14 +300,7 @@ Generate the composition code now:`;
 
       // Transpile to JS (remove types and JSX)
       try {
-        const transpiled = ts.transpileModule(cleanedCode, {
-          compilerOptions: {
-            module: ts.ModuleKind.ESNext,
-            target: ts.ScriptTarget.ESNext,
-            jsx: ts.JsxEmit.React,
-          }
-        });
-        resolve(transpiled.outputText);
+        resolve(transpileCode(cleanedCode));
       } catch (err: unknown) {
         const errorMessage = err instanceof Error ? err.message : String(err);
         reject(new Error(`Transpilation failed: ${errorMessage}`));

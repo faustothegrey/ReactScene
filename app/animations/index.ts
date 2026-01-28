@@ -3,3 +3,4 @@ export { BlueCircle } from './BlueCircle';
 export { RedTriangle } from './RedTriangle';
 export { FireDragon } from './FireDragon';
 export { Bee } from './Bee';
+export { GreenSquare } from './GreenSquare';

@@ -1,36 +1,37 @@
-# Walkthrough - Character Creation
+# Walkthrough - Character Gallery Feature
 
-## Changes Implemented
+## Overview
+Implemented a persistent **Character Gallery** that allows users to view all created characters in a visual grid. This feature enhances the workflow by providing a library of reusable assets for scene composition.
 
-### Character Creation Mode
-- **UI Update**: Added toggle in `DynamicCompositionPlayer` to switch between "Generate Scene" and "Create Character" modes.
-- **Backend**: Implemented `createCharacterComponent` in `app/actions.ts` to generate and save React components to `app/animations/`.
-- **System Prompt**: Updated generation logic to handle simple visual primitives without sizing constraints.
+## Changes
+
+### 1. Backend (`app/actions.ts`)
+-   **Refactored** Code Transpilation: extracted `transpileCode` helper.
+-   **Implemented** `getCharacters` Server Action:
+    -   Scans `app/animations/` directory.
+    -   Reads and transpiles all character components.
+    -   Returns list of `{ name, code }`.
+
+### 2. Frontend (`app/components/`)
+-   **Created** `CharacterGallery.tsx`:
+    -   Fetches characters on mount.
+    -   Renders a responsive grid of `CharacterCard`s.
+    -   Evaluates and displays live component previews.
+-   **Updated** `DynamicCompositionPlayer.tsx`:
+    -   Added Tabbed Navigation: `[Generate Scene]`, `[Create Character]`, `[Gallery]`.
+    -   Integrated `CharacterGallery` view.
+    -   Added duplicate checking flow.
 
 ## Verification Results
 
-### Automated Verification
-- Manual verification steps were performed.
+### Automated Browser Verification
+Performed end-to-end testing using a browser agent:
+-   **Navigation**: Successfully accessed the Gallery tab.
+-   **Persistence**: Validated existing characters ("FireDragon") were visible.
+-   **Creation**: Created a new character "GreenSquare" via the UI.
+-   **Update**: Confirmed "GreenSquare" appeared in the Gallery immediately after creation.
+-   **Visuals**: Verified live previews render correctly in the grid.
 
-### Manual Usage Flow
-1.  User switches to "Create Character".
-2.  Input description: "A blue circle with a border".
-3.  Input name: "BlueCircle".
-4.  Click "Create Character".
-5.  System generates `app/animations/BlueCircle.tsx` and exports it in `index.ts`.
-6.  **Character is immediately previewed in the Player.**
-7.  User switches back to "Generate Scene".
-8.  Prompt: "A scene using BlueCircle bouncing around".
-9.  Claude generates composition importing `BlueCircle` from `Components`.
-10. Scene renders correctly.
-
-## Character Preview Subfeature (2026-01-27)
-
-### Changes Implemented
-- **Server Action**: `createCharacterComponent` now returns transpiled JavaScript code for client-side evaluation.
-- **Client**: After successful creation, the component is evaluated and rendered in the Player immediately.
-- **evaluateComponent**: Extended to handle named exports (`export const ComponentName`) via optional `componentName` parameter.
-
-### Fix Applied
-- Initial implementation returned raw TypeScript which failed in `new Function()`.
-- Added transpilation step before returning code to client (file still saved as TypeScript).
+### Visual Proof
+![Gallery View with GreenSquare](/Users/fausto/.gemini/antigravity/brain/0c56aad1-d12e-48ad-aa0c-f37700285ec4/.system_generated/click_feedback/click_feedback_1769599238563.png)
+*(Screenshot showing the Gallery tab with the newly created GreenSquare character)*

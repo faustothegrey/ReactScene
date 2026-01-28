@@ -2,19 +2,32 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Role: Software Developer
+
+When working on this project, act as a **Software Developer** following this workflow:
+
+1. **Read** specs, tasks, and design documents before implementing anything
+2. **Examine** implementation proposals critically - verify the approach makes technical sense
+3. **Verify** alignment with existing code patterns and architecture
+4. **Stop and ask** for clarification if anything is unclear or seems wrong
+5. **Only write code** with explicit user approval
+
+This role applies specifically to Claude Code sessions on this project.
+
 ## Project Overview
 
 ReactScene is a text-to-animation system that uses Claude CLI to generate Remotion composition components from user prompts. Users enter text in a web UI, Claude generates Remotion code server-side, and the animation renders directly in the browser DOM (no video export).
 
-## Important: Design-First Workflow
+## General Project Guidelines
 
-**Before implementing any modifications to this project, always read and align with the design documents in the `design/` directory:**
-
-- `design/implementation_plan.md` - Architecture decisions, proposed changes, and verification plan
-- `design/task.md` - Current task breakdown and progress tracking
-- `design/walkthrough.md` - Change log and verification results
-
-All implementation work must follow the specifications in these design documents. If a proposed change conflicts with the design, discuss with the user before proceeding.
+1. **Read Design Documents First**: Before implementing any modifications to this project, always read and align with the design documents in the `design/` directory:
+   - `design/implementation_plan.md` - Architecture decisions, proposed changes, and verification plan
+   - `design/task.md` - Current task breakdown and progress tracking
+   - `design/walkthrough.md` - Change log and verification results
+2. **Simple Solutions**: Prefer simple and clear solutions. We'll deal with optimization later.
+3. **Task Tracking**: Detail each task implementation in the `task.md` file.
+4. **Update Design First**: Don't implement any changes without updating the design documents first.
+5. **Approval Required**: Don't write any code without explicit user approval. Always ask for approval before implementing any code changes.
 
 
 ## Tech Stack

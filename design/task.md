@@ -19,3 +19,17 @@
         - [x] Verify component file creation <!-- id: 18 -->
         - [x] Verify usage in scene <!-- id: 19 -->
     - [x] Preview character after creation <!-- id: 20 -->
+
+- [x] Documentation Maintenance <!-- id: 21 -->
+    - [x] Merge `.agent/general_guidelines.md` into `CLAUDE.md` <!-- id: 22 -->
+
+- [x] Character Gallery Feature <!-- id: 23 -->
+    - [x] Endpoint and Backend Logic <!-- id: 24 -->
+        - [x] Refactor transpilation into `transpileCode` helper <!-- id: 32 -->
+        - [x] Implement `getCharacters` Server Action <!-- id: 25 -->
+    - [x] Frontend Implementation <!-- id: 26 -->
+        - [x] Create `CharacterGallery` component <!-- id: 27 -->
+        - [x] Integrate into `DynamicCompositionPlayer` logic <!-- id: 28 -->
+    - [x] Verification <!-- id: 29 -->
+        - [x] Verify gallery loads characters <!-- id: 30 -->
+        - [x] Verify character previews render correctly <!-- id: 31 -->
